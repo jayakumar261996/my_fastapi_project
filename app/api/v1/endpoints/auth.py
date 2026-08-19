@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.user import (
     UserCreate,
     UserResponse,
+    SignupResponse,
     LoginRequest,
     LoginResponse,
 )
@@ -17,6 +18,7 @@ from app.core.security import (
     hash_password,
     verify_password,
     create_access_token,
+    create_refresh_token,
     get_current_user,
     resolve_signup_role,
 )
@@ -32,7 +34,7 @@ router = APIRouter(
 
 @router.post(
     "/signup",
-    response_model=UserResponse,
+    response_model=SignupResponse,
     status_code=status.HTTP_201_CREATED,
 )
 def signup(
@@ -67,7 +69,10 @@ def signup(
 
     user = UserRepository.create(db, user)
 
-    return user
+    return {
+        "message": "User registered successfully",
+        "user": user,
+    }
 
 
 @router.post(
@@ -109,17 +114,20 @@ def login(
             detail="User account is inactive",
         )
 
-    # Create JWT access token with user info
-    access_token = create_access_token(
-        user_id=user.id,
-        username=user.username,
-        role=user.role,
-    )
+    # Create access and refresh tokens for the authenticated user.
+    access_token = create_access_token(user)
+    refresh_token = create_refresh_token(db, user)
+    now = datetime.now(timezone.utc)
 
     return {
+        "message": "Login successful",
         "access_token": access_token,
+        "refresh_token": refresh_token,
         "token_type": "bearer",
         "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "refresh_expires_in": settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+        "access_expires_at": now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        "refresh_expires_at": now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
         "user": user,
     }
 

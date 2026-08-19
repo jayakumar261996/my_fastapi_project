@@ -35,8 +35,15 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class SignupResponse(BaseModel):
+    """Successful signup response."""
+    message: str
+    user: UserResponse
+
+
 class LoginResponse(BaseModel):
     """Login response with token and user info"""
+    message: str
     access_token: str
     refresh_token: str
     token_type: str

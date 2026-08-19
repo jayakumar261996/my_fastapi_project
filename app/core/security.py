@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from jose import JWTError, jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
@@ -28,8 +28,8 @@ pwd_context = CryptContext(
     deprecated="auto",
 )
 
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/api/v1/auth/login"
+bearer_scheme = HTTPBearer(
+    description="Enter the access token issued by /api/v1/auth/login.",
 )
 
 
@@ -301,10 +301,12 @@ def rotate_refresh_token(db: Session, old_refresh_token: str):
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
     """Extract and validate current access token for API authentication."""
+    token = credentials.credentials
+
     try:
         payload = jwt.decode(
             token,
