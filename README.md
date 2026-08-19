@@ -16,62 +16,62 @@ This is a professional FastAPI project template designed with best practices, sc
 ## Project Structure
 
 ```
-my_fastapi_project/
-├── app/
-│   ├── __init__.py
-│   ├── main.py                     # FastAPI app entry point
-│   ├── api/
-│   │   ├── __init__.py
-│   │   └── v1/
-│   │       ├── __init__.py
-│   │       ├── api.py
-│   │       └── endpoints/
-│   │           ├── __init__.py
-│   │           ├── auth.py
-│   │           ├── users.py
-│   │           ├── items.py
-│   │           └── assignments.py
-│   ├── core/
-│   │   ├── __init__.py
-│   │   ├── config.py
-│   │   ├── enums.py
-│   │   ├── exceptions.py
-│   │   └── security.py
-│   ├── db/
-│   │   ├── __init__.py
-│   │   └── database.py
-│   ├── models/
-│   │   ├── __init__.py
-│   │   ├── user.py
-│   │   ├── item.py
-│   │   └── assignment.py
-│   ├── repositories/
-│   │   ├── __init__.py
-│   │   ├── user_repository.py
-│   │   ├── item_repository.py
-│   │   └── assignment_repository.py
-│   ├── schemas/
-│   │   ├── __init__.py
-│   │   ├── user.py
-│   │   ├── item.py
-│   │   ├── assignment.py
-│   │   └── token.py
-│   └── services/
-│       ├── __init__.py
-│       ├── user_service.py
-│       ├── item_service.py
-│       └── assignment_service.py
-├── scripts/
-│   ├── manual_api_smoke_test.py     # Run API flow checks against a live server
-│   ├── db_bootstrap_check.py       # Create schema + verify DB write succeeds
-│   ├── reset_database.py           # Drop/recreate database and print schema
-│   └── check_users_schema.py       # Print user-table columns quickly
-├── tests/
-│   └── test_roles.py               # Unit tests for role logic
-├── requirements.txt
-├── .gitignore
-├── README.md
-└── app.db                          # generated local database file
+my_fastapi_project/                  # Project root directory
+├── app/                              # Main application package
+│   ├── __init__.py                   # Marks app as a Python package
+│   ├── main.py                       # Creates and configures the FastAPI application
+│   ├── api/                          # API routing package
+│   │   ├── __init__.py               # Marks api as a Python package
+│   │   └── v1/                       # Version 1 API package
+│   │       ├── __init__.py           # Marks v1 as a Python package
+│   │       ├── api.py                # Registers all version 1 routers
+│   │       └── endpoints/             # HTTP endpoint implementations
+│   │           ├── __init__.py       # Marks endpoints as a Python package
+│   │           ├── auth.py           # Signup, login, and current-user routes
+│   │           ├── users.py          # User profile and administration routes
+│   │           ├── items.py          # Inventory item routes
+│   │           └── assignments.py    # Item assignment and action routes
+│   ├── core/                          # Shared application configuration and utilities
+│   │   ├── __init__.py               # Marks core as a Python package
+│   │   ├── config.py                 # Loads application settings and environment values
+│   │   ├── enums.py                  # Defines shared enumerations and constants
+│   │   ├── exceptions.py             # Defines application-specific exceptions
+│   │   └── security.py               # Password hashing, JWT, and authorization helpers
+│   ├── db/                            # Database connection and session package
+│   │   ├── __init__.py               # Marks db as a Python package
+│   │   └── database.py               # Configures SQLAlchemy engine, sessions, and base model
+│   ├── models/                        # SQLAlchemy database entity definitions
+│   │   ├── __init__.py               # Exposes database models as a package
+│   │   ├── user.py                   # User database model
+│   │   ├── item.py                   # Inventory item database model
+│   │   └── assignment.py             # Item assignment database model
+│   ├── repositories/                  # Data access layer for database operations
+│   │   ├── __init__.py               # Marks repositories as a Python package
+│   │   ├── user_repository.py        # User queries and persistence operations
+│   │   ├── item_repository.py        # Inventory item queries and persistence operations
+│   │   └── assignment_repository.py  # Assignment queries and persistence operations
+│   ├── schemas/                       # Pydantic request and response definitions
+│   │   ├── __init__.py               # Marks schemas as a Python package
+│   │   ├── user.py                   # User request and response schemas
+│   │   ├── item.py                   # Item request and response schemas
+│   │   ├── assignment.py             # Assignment request and response schemas
+│   │   └── token.py                  # Authentication token schemas
+│   └── services/                      # Business logic layer
+│       ├── __init__.py               # Marks services as a Python package
+│       ├── user_service.py           # User management and authorization rules
+│       ├── item_service.py           # Inventory business operations
+│       └── assignment_service.py     # Assignment lifecycle and action rules
+├── scripts/                          # Local database and API verification utilities
+│   ├── manual_api_smoke_test.py      # Runs API flow checks against a live server
+│   ├── db_bootstrap_check.py         # Creates the schema and verifies a database write
+│   ├── reset_database.py              # Drops and recreates the database schema
+│   └── check_users_schema.py         # Inspects and prints users table columns
+├── tests/                            # Automated test suite
+│   └── test_roles.py                 # Tests role-based access behavior
+├── requirements.txt                  # Declares Python package dependencies
+├── .gitignore                        # Lists files excluded from version control
+├── README.md                         # Main project documentation
+└── app.db                            # Local SQLite database generated at runtime
 ```
 
 ## Useful helper scripts
