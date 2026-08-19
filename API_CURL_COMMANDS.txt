@@ -1,0 +1,510 @@
+USER AND ASSET MANAGEMENT SYSTEM API
+===================================
+
+BASE URL:
+http://127.0.0.1:8000
+
+API PREFIX:
+/api/v1
+
+FULL BASE:
+http://127.0.0.1:8000/api/v1
+
+IMPORTANT:
+- For protected endpoints, include the Authorization header with Bearer token.
+- Login first to get the access_token and refresh_token.
+- The first signup usually creates a superadmin user.
+- Use refresh_token to get a new access_token when the current one expires.
+- Access tokens expire after 15 minutes; refresh tokens expire after 7 days.
+
+-------------------------------------------------------------------
+AUTH ENDPOINTS
+-------------------------------------------------------------------
+
+1) Signup
+POST /api/v1/auth/signup
+
+curl -X POST "http://127.0.0.1:8000/api/v1/auth/signup" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "admin1",
+    "email": "admin1@example.com",
+    "password": "Admin@123"
+  }'
+
+Response:
+{
+  "id": 1,
+  "username": "admin1",
+  "email": "admin1@example.com",
+  "employee_id": "USER00001",
+  "role": "superadmin",
+  "is_active": true,
+  "first_name": null,
+  "last_name": null,
+  "department": null,
+  "designation": null,
+  "phone": null,
+  "created_at": "2026-08-18T...",
+  "updated_at": "2026-08-18T..."
+}
+
+---
+
+2) Login
+POST /api/v1/auth/login
+
+curl -X POST "http://127.0.0.1:8000/api/v1/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "admin1",
+    "password": "Admin@123"
+  }'
+
+Response:
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 900,
+  "user": { ... }
+}
+
+---
+
+3) Get current authenticated user
+GET /api/v1/auth/me
+
+curl -X GET "http://127.0.0.1:8000/api/v1/auth/me" \
+  -H "Authorization: Bearer <access_token>"
+
+---
+
+4) Refresh access token
+POST /api/v1/auth/refresh
+
+curl -X POST "http://127.0.0.1:8000/api/v1/auth/refresh" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refresh_token": "<refresh_token>"
+  }'
+
+Response:
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 900
+}
+
+---
+
+5) Logout (revoke refresh token)
+POST /api/v1/auth/logout
+
+curl -X POST "http://127.0.0.1:8000/api/v1/auth/logout" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refresh_token": "<refresh_token>"
+  }'
+
+Response:
+{
+  "message": "Successfully logged out"
+}
+
+-------------------------------------------------------------------
+USER ENDPOINTS
+-------------------------------------------------------------------
+
+6) Get my profile
+GET /api/v1/users/me
+
+curl -X GET "http://127.0.0.1:8000/api/v1/users/me" \
+  -H "Authorization: Bearer <access_token>"
+
+---
+
+7) Get user by ID
+GET /api/v1/users/{user_id}
+
+curl -X GET "http://127.0.0.1:8000/api/v1/users/2" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- USER: Can only view own profile
+- ADMIN: Can view own + ADMIN/USER profiles (not SUPERADMIN)
+- SUPERADMIN: Can view any profile
+
+---
+
+8) Update user profile
+PUT /api/v1/users/{user_id}
+
+curl -X PUT "http://127.0.0.1:8000/api/v1/users/2" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "John",
+    "last_name": "Doe",
+    "department": "IT",
+    "designation": "Developer",
+    "phone": "9876543210"
+  }'
+
+Permissions:
+- USER: Can only update own profile
+- ADMIN: Can update own + ADMIN/USER profiles (not SUPERADMIN)
+- SUPERADMIN: Can update any profile
+
+---
+
+9) Update user properties/status
+POST /api/v1/users/{user_id}/status
+
+curl -X POST "http://127.0.0.1:8000/api/v1/users/2/status" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "new_role": "admin"
+  }'
+
+Permissions: SUPERADMIN only
+- Cannot change own role
+- Cannot change another SUPERADMIN's role
+- Note: This is an action endpoint that updates user properties
+
+---
+
+10) List users
+GET /api/v1/users
+
+curl -X GET "http://127.0.0.1:8000/api/v1/users?skip=0&limit=100&role=user&department=IT" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions: ADMIN, SUPERADMIN
+
+Query parameters:
+- skip: Number of users to skip (default: 0)
+- limit: Maximum users to return (default: 100)
+- role: Filter by role (user, admin, superadmin)
+- department: Filter by department
+
+---
+
+11) Deactivate user
+DELETE /api/v1/users/{user_id}
+
+curl -X DELETE "http://127.0.0.1:8000/api/v1/users/2" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions: SUPERADMIN only
+- Cannot deactivate self
+- Cannot deactivate another SUPERADMIN
+- Note: This performs a soft delete (sets is_active=False), not a hard delete
+
+-------------------------------------------------------------------
+ITEM ENDPOINTS
+-------------------------------------------------------------------
+
+12) Create item
+POST /api/v1/items
+
+curl -X POST "http://127.0.0.1:8000/api/v1/items" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Dell Laptop",
+    "category": "laptop",
+    "asset_tag": "DL-1001",
+    "description": "Used for development",
+    "purchase_date": "2025-01-10",
+    "purchase_cost": 1200.50,
+    "condition": "good"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+
+---
+
+13) List items
+GET /api/v1/items
+
+curl -X GET "http://127.0.0.1:8000/api/v1/items?skip=0&limit=100&category=laptop&condition=good" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- ADMIN/SUPERADMIN: Can list all items
+- USER: Can only list items assigned to them
+
+Query parameters:
+- skip: Number of items to skip (default: 0)
+- limit: Maximum items to return (default: 100)
+- category: Filter by category (laptop, mobile, tablet, monitor, keyboard, mouse, etc.)
+- condition: Filter by condition (excellent, good, fair, poor)
+
+---
+
+14) Get item by ID
+GET /api/v1/items/{item_id}
+
+curl -X GET "http://127.0.0.1:8000/api/v1/items/1" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- ADMIN/SUPERADMIN: Can view any item
+- USER: Can only view items assigned to them
+
+---
+
+15) Update item
+PUT /api/v1/items/{item_id}
+
+curl -X PUT "http://127.0.0.1:8000/api/v1/items/1" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "condition": "excellent",
+    "description": "Updated asset description"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+
+---
+
+16) Delete item
+DELETE /api/v1/items/{item_id}
+
+curl -X DELETE "http://127.0.0.1:8000/api/v1/items/1" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions: SUPERADMIN only
+
+-------------------------------------------------------------------
+ASSIGNMENT ENDPOINTS
+-------------------------------------------------------------------
+
+17) Create assignment
+POST /api/v1/assignments
+
+curl -X POST "http://127.0.0.1:8000/api/v1/assignments" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "item_id": 1,
+    "assigned_to_user_id": 2,
+    "notes": "Laptop assigned for onboarding"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+
+---
+
+18) List assignments
+GET /api/v1/assignments
+
+curl -X GET "http://127.0.0.1:8000/api/v1/assignments?skip=0&limit=100&status=assigned&assigned_to_user_id=2" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- ADMIN/SUPERADMIN: Can list all assignments
+- USER: Can only list their own assignments
+
+Query parameters:
+- skip: Number of assignments to skip (default: 0)
+- limit: Maximum assignments to return (default: 100)
+- item_id: Filter by item ID
+- status: Filter by status (assigned, returned, damaged, lost)
+- assigned_to_user_id: Filter by recipient user
+
+---
+
+19) Get assignment by ID
+GET /api/v1/assignments/{assignment_id}
+
+curl -X GET "http://127.0.0.1:8000/api/v1/assignments/1" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- ADMIN/SUPERADMIN: Can view any assignment
+- USER: Can only view their own assignments
+
+---
+
+20) Update assignment status
+PUT /api/v1/assignments/{assignment_id}
+
+curl -X PUT "http://127.0.0.1:8000/api/v1/assignments/1" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "returned",
+    "return_date": "2026-08-18T10:30:00",
+    "notes": "Returned in good condition"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+
+Valid status transitions:
+- assigned → returned, damaged, lost
+- returned → assigned
+- damaged → assigned
+- lost → assigned
+
+---
+
+21) Return item (action endpoint)
+POST /api/v1/assignments/{assignment_id}/actions/return
+
+curl -X POST "http://127.0.0.1:8000/api/v1/assignments/1/actions/return" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "return_date": "2026-08-18T10:30:00",
+    "notes": "Returned successfully"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+- Note: This is an action endpoint; returns updated assignment
+
+---
+
+22) Report damage (action endpoint)
+POST /api/v1/assignments/{assignment_id}/actions/damage
+
+curl -X POST "http://127.0.0.1:8000/api/v1/assignments/1/actions/damage" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "Screen cracked",
+    "severity": "high"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+- Note: This is an action endpoint; returns updated assignment
+- Severity levels: low, medium, high, critical
+
+---
+
+23) Report loss (action endpoint)
+POST /api/v1/assignments/{assignment_id}/actions/loss
+
+curl -X POST "http://127.0.0.1:8000/api/v1/assignments/1/actions/loss" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "Asset missing from custody",
+    "incident_date": "2026-08-18T09:00:00"
+  }'
+
+Permissions: ADMIN, SUPERADMIN
+- Note: This is an action endpoint; returns updated assignment
+
+---
+
+24) Delete assignment
+DELETE /api/v1/assignments/{assignment_id}
+
+curl -X DELETE "http://127.0.0.1:8000/api/v1/assignments/1" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions: SUPERADMIN only
+
+-------------------------------------------------------------------
+ROOT ENDPOINT
+-------------------------------------------------------------------
+
+25) Health check
+GET /
+
+curl -X GET "http://127.0.0.1:8000/"
+
+-------------------------------------------------------------------
+POSTMAN/CURL QUICK FLOW
+-------------------------------------------------------------------
+
+Complete Authentication Flow:
+1. Signup (first user becomes SUPERADMIN, rest become USER)
+   - Endpoint: POST /api/v1/auth/signup
+   - Response includes user info
+
+2. Login
+   - Endpoint: POST /api/v1/auth/login
+   - Response includes access_token and refresh_token
+   - Save both tokens
+
+3. Use access_token for API requests
+   - Add header: Authorization: Bearer <access_token>
+   - Access token expires after 15 minutes
+
+4. When access_token expires, use refresh_token
+   - Endpoint: POST /api/v1/auth/refresh
+   - Returns new access_token and refresh_token
+   - Refresh token expires after 7 days
+   - Old refresh token is automatically revoked (token rotation)
+
+5. To logout
+   - Endpoint: POST /api/v1/auth/logout
+   - Include current access_token and refresh_token
+   - Revokes the refresh token session
+
+-------------------------------------------------------------------
+TOKEN MANAGEMENT
+-------------------------------------------------------------------
+
+Access Token:
+- Duration: 15 minutes (900 seconds)
+- Used for: API endpoint authentication
+- Type: Bearer token in Authorization header
+- Contains: user id, username, role, token type
+
+Refresh Token:
+- Duration: 7 days
+- Used for: Obtaining new access tokens
+- Type: Stored securely in database with hash
+- Family tracking: Prevents token reuse attacks
+- Rotation: Old token automatically revoked when new one issued
+
+Example Authorization Header:
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxI...
+
+-------------------------------------------------------------------
+ROLE-BASED PERMISSIONS
+-------------------------------------------------------------------
+
+Superadmin:
+- Can access all endpoints
+- Can change any user's role
+- Can deactivate any user (except other superadmins)
+- Can create, view, update, delete all items
+- Can create, manage, and delete all assignments
+
+Admin:
+- Can view own profile and admin/user profiles (not superadmin)
+- Can update own profile and admin/user profiles (not superadmin)
+- Can create items
+- Can view all items and manage all assignments
+- Cannot change roles or deactivate users
+
+User:
+- Can view own profile only
+- Can update own profile only
+- Can view items assigned to them
+- Can view their own assignments only
+
+-------------------------------------------------------------------
+NOTES
+-------------------------------------------------------------------
+- All timestamps are in ISO 8601 format (YYYY-MM-DDTHH:MM:SS)
+- Valid roles: user, admin, superadmin
+- Valid item conditions: excellent, good, fair, poor
+- Valid item categories: laptop, mobile, tablet, monitor, keyboard, mouse, headphones, etc.
+- Valid assignment statuses: assigned, returned, damaged, lost
+- Valid damage severity: low, medium, high, critical
+- Route permissions are enforced in the backend
+- If you get 401 (Unauthorized): Check/refresh your access token
+- If you get 403 (Forbidden): Check your user role and permissions
+- If you get validation errors: Check JSON field names and enum values
+- Database is SQLite stored at app.db in project root
+- First user created automatically becomes SUPERADMIN
