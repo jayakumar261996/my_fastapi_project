@@ -9,3 +9,26 @@ venv/
 app.db
 *.sqlite3
 terminal_commands.txt
+
+# Other local database files
+*.db
+*.sqlite
+
+# Test and coverage output
+.coverage
+htmlcov/
+
+# Type-checker and linter caches
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
