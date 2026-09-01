@@ -74,6 +74,12 @@ class Item(Base):
         cascade="all, delete-orphan",
     )
 
+    documents: Mapped[list["Document"]] = relationship(
+        "Document",
+        back_populates="related_item",
+        cascade="all, delete-orphan",
+    )
+
     # Indexes
     __table_args__ = (
         Index("idx_name", "name"),

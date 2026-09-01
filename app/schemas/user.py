@@ -31,6 +31,7 @@ class UserResponse(BaseModel):
     department: str | None = None
     designation: str | None = None
     employee_id: str | None = None
+    profile_image_url: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

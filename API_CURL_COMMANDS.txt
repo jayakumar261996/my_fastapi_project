@@ -412,10 +412,163 @@ curl -X DELETE "http://127.0.0.1:8000/api/v1/assignments/1" \
 Permissions: SUPERADMIN only
 
 -------------------------------------------------------------------
+DOCUMENT ENDPOINTS
+-------------------------------------------------------------------
+
+25) Upload document/image
+POST /api/v1/documents/upload
+
+curl -X POST "http://127.0.0.1:8000/api/v1/documents/upload" \
+  -H "Authorization: Bearer <access_token>" \
+  -F "file=@/path/to/document.pdf" \
+  -F "document_category=policy_document" \
+  -F "description=Company policy document" \
+  -F "related_item_id=1"
+
+Supported document categories:
+- profile_image: User profile pictures
+- policy_document: Store/company policy documents
+- maintenance_record: Item maintenance records
+- warranty: Item warranty documents
+- receipt: Purchase receipts
+- other: Other documents
+
+Supported file types:
+- Images: PNG, JPEG, GIF, WebP
+- Documents: PDF, DOC, DOCX, XLS, XLSX
+
+Query parameters:
+- document_category: Required, must be one of the above
+- description: Optional description
+- related_item_id: Optional, link to an item
+- related_assignment_id: Optional, link to an assignment
+
+---
+
+26) Get specific document
+GET /api/v1/documents/{document_id}
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/1" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- Any authenticated user can view documents
+
+---
+
+27) Get current user's documents
+GET /api/v1/documents/me/documents
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/me/documents?category=profile_image" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- Users can view their own documents
+- Admins can view any user's documents
+
+Query parameters:
+- category: Optional, filter by document category
+
+---
+
+28) Get current user's profile image
+GET /api/v1/documents/me/profile-image
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/me/profile-image" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- Any authenticated user can view their own profile image
+
+---
+
+29) Get all profile images (admin only)
+GET /api/v1/documents/admin/profile-images
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/admin/profile-images" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions: ADMIN, SUPERADMIN only
+
+---
+
+30) Get documents for an item
+GET /api/v1/documents/item/{item_id}/documents
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/item/1/documents" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- Any authenticated user can view item documents
+- ADMIN/SUPERADMIN can view all items
+- USER can only view items assigned to them
+
+---
+
+31) Get documents for an assignment
+GET /api/v1/documents/assignment/{assignment_id}/documents
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/assignment/1/documents" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- ADMIN/SUPERADMIN can view any assignment documents
+- USER can only view their own assignment documents
+
+---
+
+32) Get documents by category
+GET /api/v1/documents/category/{category}/documents
+
+curl -X GET "http://127.0.0.1:8000/api/v1/documents/category/policy_document/documents" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- Any authenticated user can view documents by category
+
+Valid categories:
+- profile_image
+- policy_document
+- maintenance_record
+- warranty
+- receipt
+- other
+
+---
+
+33) Update document
+PATCH /api/v1/documents/{document_id}
+
+curl -X PATCH "http://127.0.0.1:8000/api/v1/documents/1" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "Updated description",
+    "document_category": "maintenance_record"
+  }'
+
+Permissions:
+- Users can only update their own documents
+- ADMIN/SUPERADMIN can update any document
+
+---
+
+34) Delete document
+DELETE /api/v1/documents/{document_id}
+
+curl -X DELETE "http://127.0.0.1:8000/api/v1/documents/1" \
+  -H "Authorization: Bearer <access_token>"
+
+Permissions:
+- Users can only delete their own documents
+- ADMIN/SUPERADMIN can delete any document
+- Document will be removed from Cloudinary and database
+
+-------------------------------------------------------------------
 ROOT ENDPOINT
 -------------------------------------------------------------------
 
-25) Health check
+35) Health check
 GET /
 
 curl -X GET "http://127.0.0.1:8000/"

@@ -23,6 +23,13 @@ from app.schemas.assignment import (
     AssignmentResponse,
     AssignmentListResponse,
 )
+from app.schemas.document import (
+    DocumentCreate,
+    DocumentUpdate,
+    DocumentResponse,
+    DocumentListResponse,
+    DocumentUploadResponse,
+)
 
 __all__ = [
     "Token",
@@ -44,4 +51,9 @@ __all__ = [
     "AssignmentLossReport",
     "AssignmentResponse",
     "AssignmentListResponse",
+    "DocumentCreate",
+    "DocumentUpdate",
+    "DocumentResponse",
+    "DocumentListResponse",
+    "DocumentUploadResponse",
 ]

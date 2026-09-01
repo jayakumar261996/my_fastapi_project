@@ -77,6 +77,12 @@ class ItemAssignment(Base):
         foreign_keys=[assigned_by_user_id],
     )
 
+    documents: Mapped[list["Document"]] = relationship(
+        "Document",
+        back_populates="related_assignment",
+        cascade="all, delete-orphan",
+    )
+
     # Constraints and Indexes
     # A single item may have only one active assignment at a time.
     # Historical records are preserved by updating the status of the existing

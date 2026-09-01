@@ -1,3 +1,5 @@
+import os
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,5 +17,16 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "sqlite:///./app.db"
 
+    # Cloudinary Configuration
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+
 
 settings = Settings()
+
+if os.getenv("VERCEL") and settings.DATABASE_URL.startswith("sqlite"):
+    raise RuntimeError(
+        "DATABASE_URL must be set to the Neon PostgreSQL URL in Vercel "
+        "Project Settings. SQLite cannot write to Vercel's read-only filesystem."
+    )

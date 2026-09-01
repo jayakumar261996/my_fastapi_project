@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import String, Boolean, Text, DateTime, Index, event
+from sqlalchemy import String, Boolean, Text, DateTime, Index, event, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship, Session
 
 from app.db.database import Base
@@ -66,6 +66,9 @@ class User(Base):
     employee_id: Mapped[str | None] = mapped_column(
         String(50), unique=True, index=True)
 
+    # Profile image for user
+    profile_image_url: Mapped[str | None] = mapped_column(Text)
+
     @staticmethod
     def generate_employee_id(connection) -> str:
         latest = connection.scalar(
@@ -97,6 +100,11 @@ class User(Base):
         "ItemAssignment",
         back_populates="assigned_by_user",
         foreign_keys="ItemAssignment.assigned_by_user_id",
+    )
+    documents: Mapped[list["Document"]] = relationship(
+        "Document",
+        back_populates="owner",
+        foreign_keys="Document.owner_id",
     )
     refresh_sessions: Mapped[list["RefreshTokenSession"]] = relationship(
         "RefreshTokenSession",

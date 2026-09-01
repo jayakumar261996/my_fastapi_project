@@ -4,12 +4,17 @@ from app.db.database import Base, engine
 from app.models.user import User
 from app.models.item import Item
 from app.models.assignment import ItemAssignment
+from app.models.document import Document
+from app.core.cloudinary_config import init_cloudinary
 from app.api.v1.api import api_router
 
 
 Base.metadata.create_all(
     bind=engine
 )
+
+# Initialize Cloudinary
+init_cloudinary()
 
 
 app = FastAPI(
