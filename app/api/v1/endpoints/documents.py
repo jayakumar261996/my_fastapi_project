@@ -12,7 +12,7 @@ from app.schemas.document import (
 )
 from app.models import User
 
-router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
+router = APIRouter(prefix="/documents", tags=["Documents"])
 
 
 @router.post("/upload", response_model=DocumentUploadResponse)

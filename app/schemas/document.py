@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, TYPE_CHECKING
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.user import UserResponse
 
@@ -54,8 +54,10 @@ class DocumentResponse(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
-    owner: UserResponse
-    created_by_user: UserResponse
+    owner: Optional[UserResponse] = None
+    created_by_user: Optional[UserResponse] = None
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DocumentListResponse(BaseModel):
@@ -74,6 +76,8 @@ class DocumentListResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class DocumentUploadResponse(BaseModel):
     """Response for document upload"""
@@ -83,3 +87,5 @@ class DocumentUploadResponse(BaseModel):
     cloudinary_url: str
     cloudinary_public_id: str
     message: str = "Document uploaded successfully"
+
+    model_config = ConfigDict(from_attributes=True)
